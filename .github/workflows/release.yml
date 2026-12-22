@@ -1,0 +1,123 @@
+# Builds and publishes an Radjow release: bundles of the three Workers and
+# of the installer (listed apart, as manifest.installer), the frontend assets, database schemas + migrations, license and
+# third-party notices, and a manifest with checksums and the exact source
+# commit of every component. The installer deploys from these.
+#
+# Run it from the Actions tab (or `gh workflow run release.yml -f version=0.1.0`).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 0.1.0 (tag becomes v0.1.0)'
+        required: true
+      ref:
+        description: 'Git ref of the component repos to build'
+        default: main
+      prerelease:
+        description: 'Mark as pre-release (not "latest")'
+        type: boolean
+        default: true
+      urgent:
+        description: 'Security fix: installations update at the next quiet night, without the usual wait'
+        type: boolean
+        default: false
+
+# Read-only by default; each job asks for what it needs (OpenSSF Scorecard:
+# token permissions).
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Refuse an existing version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ inputs.version }}" >/dev/null 2>&1; then
+            echo "::error::Release v${{ inputs.version }} already exists"; exit 1
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Check out the components and the installer (public repos)
+        run: |
+          for repo in radjow-frontends radjow-backend radjow-bff radjow-installer; do
+            git clone --quiet --depth 1 --branch "${{ inputs.ref }}" "https://github.com/radjow-org/$repo.git" "work/$repo"
+          done
+
+      - name: Install
+        run: |
+          npm ci
+          for repo in work/*; do (cd "$repo" && npm ci --no-audit --no-fund); done
+
+      - name: Test (a failing test means no release)
+        run: |
+          npm test
+          for repo in work/*; do (cd "$repo" && npm test); done
+          for repo in radjow-backend radjow-bff radjow-installer; do (cd "work/$repo" && npm run typecheck); done
+
+      - name: Build the release
+        run: node scripts/build-release.mjs --version "${{ inputs.version }}" --work work --out dist
+
+      # Anyone can check a downloaded bundle came from this workflow:
+      # gh attestation verify <file> -R radjow-org/radjow-releases
+      - name: Attest the bundles
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'dist/*'
+
+      # Also as a release asset, so OpenSSF Scorecard (Signed-Releases) finds
+      # it; copied after attesting, so it isn't one of the subjects itself.
+      - name: Attach the provenance
+        run: cp "${{ steps.attest.outputs.bundle-path }}" dist/provenance.intoto.jsonl
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ inputs.version }}" dist/* \
+            --title "Radjow ${{ inputs.version }}" \
+            --notes-file dist/NOTES.md \
+            ${{ inputs.prerelease && '--prerelease' || '--latest' }}
+
+  # Only now in releases.json: an installer offers a release once everything it needs exists.
+  index:
+    permissions:
+      contents: write
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Add it to releases.json (read by the installer)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          npm ci
+          gh release download "v${{ inputs.version }}" --pattern manifest.json --dir dist
+          node scripts/update-index.mjs --version "${{ inputs.version }}" --prerelease "${{ inputs.prerelease }}" --urgent "${{ inputs.urgent }}" --manifest dist/manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases.json
+          git commit -m "releases.json: add ${{ inputs.version }}"
+          git pull --quiet --rebase
+          git push
