@@ -37,6 +37,9 @@ export const COMPONENTS = [
       ...LOGIN,
       INSTANCE_ADMIN_EMAILS: { kind: 'secret', source: 'install', question: 'admins' },
       ORG_CREATION: { kind: 'var', source: 'fixed', value: 'single' },
+      // The public demo only, never on anyone's own installation.
+      BOOTSTRAP_API_KEY: { kind: 'secret', source: 'optional', note: 'demo installation only (the bootstrapper’s key)' },
+      DEMO_INSTALL_URL: { kind: 'var', source: 'optional', note: 'demo installation only; set by the installer' },
       // Set by the installer (the same value as the bff's): its quiet check before an automatic update.
       INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer’s quiet check (/internal/activity)' },
     },
