@@ -42,6 +42,8 @@ export const COMPONENTS = [
       DEMO_INSTALL_URL: { kind: 'var', source: 'optional', note: 'demo installation only; set by the installer' },
       // For notifications: a P-256 private key, PKCS#8 in base64 (src/notify/web-push.ts).
       WEB_PUSH_KEY: { kind: 'secret', source: 'generate', format: 'p256-pkcs8' },
+      // How it sends mail (src/mail.ts), when the admin set that up in the installer.
+      MAIL_CONFIG: { kind: 'secret', source: 'optional', note: 'the mail service and its key; set by the installer' },
       // Set by the installer (the same value as the bff's): its quiet check before an automatic update.
       INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer’s quiet check and the morning’s notifications (/internal/…)' },
     },
