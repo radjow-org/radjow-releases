@@ -1,4 +1,4 @@
-// Builds an Radjow release from checked-out component repos:
+// Builds a gruitlog release from checked-out component repos:
 //
 //   node scripts/build-release.mjs --version 0.1.0 --work <dir with the 3 repos + radjow-installer> --out dist
 //

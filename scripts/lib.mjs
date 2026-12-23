@@ -144,7 +144,7 @@ export function renderNotices(packages) {
   const unique = new Map();
   for (const p of packages) unique.set(`${p.name}@${p.version}`, p);
   const sorted = [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));
-  const header = `Third-party software included in Radjow release bundles.\nRadjow itself is licensed AGPL-3.0-or-later (see LICENSE).\n${sorted.length} packages.\n`;
+  const header = `Third-party software included in gruitlog release bundles.\ngruitlog itself is licensed AGPL-3.0-or-later (see LICENSE).\n${sorted.length} packages.\n`;
   return (
     header +
     sorted
@@ -161,7 +161,7 @@ export function renderNotes(version, components, notes = null) {
     .map(([name, c]) => `- [${name}](${c.source}) \`${c.commit.slice(0, 7)}\``)
     .join('\n');
   const body = notes && notes.trim() ? `${notes.trim()}\n\n## Built from\n\n` : 'Built from:\n\n';
-  return `Radjow ${version}\n\n${body}${builtFrom}\n\nLicense: AGPL-3.0-or-later. Deploy with radjow-installer; see manifest.json for checksums.\n`;
+  return `gruitlog ${version}\n\n${body}${builtFrom}\n\nLicense: AGPL-3.0-or-later. Deploy with radjow-installer; see manifest.json for checksums.\n`;
 }
 
 export function sha256(buffer) {

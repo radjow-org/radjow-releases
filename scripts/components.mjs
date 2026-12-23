@@ -1,4 +1,4 @@
-// The release contract: which repos make up a Radjow release, and, per
+// The release contract: which repos make up a gruitlog release, and, per
 // Worker, what every configuration value is, so the installer knows what to
 // generate, share, ask for or derive. build-release.mjs refuses to build when
 // a repo has a var or .dev.vars.example key that isn't classified here, so a
@@ -40,8 +40,10 @@ export const COMPONENTS = [
       // The public demo only, never on anyone's own installation.
       BOOTSTRAP_API_KEY: { kind: 'secret', source: 'optional', note: 'demo installation only (the bootstrapper’s key)' },
       DEMO_INSTALL_URL: { kind: 'var', source: 'optional', note: 'demo installation only; set by the installer' },
+      // For notifications: a P-256 private key, PKCS#8 in base64 (src/notify/web-push.ts).
+      WEB_PUSH_KEY: { kind: 'secret', source: 'generate', format: 'p256-pkcs8' },
       // Set by the installer (the same value as the bff's): its quiet check before an automatic update.
-      INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer’s quiet check (/internal/activity)' },
+      INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer’s quiet check and the morning’s notifications (/internal/…)' },
     },
   },
   {
@@ -58,7 +60,7 @@ export const COMPONENTS = [
       SOURCE_URL: { kind: 'var', source: 'optional', note: 'the AGPL "Broncode" link; unset = the upstream repos' },
       RADJOW_VERSION: { kind: 'var', source: 'optional', note: 'the installed release, shown in the footer; set by the installer' },
       GIT_COMMIT_SHA: { kind: 'var', source: 'optional', note: 'set by the installer, from the manifest' },
-      // Set by the installer, with an INSTALLER binding, when it moves behind Radjow.
+      // Set by the installer, with an INSTALLER binding, when it moves behind gruitlog.
       INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer behind /installer' },
       BACKEND_LOCAL_URL: { kind: 'var', source: 'dev' },
       FRONTENDS_LOCAL_URL: { kind: 'var', source: 'dev' },
@@ -68,7 +70,7 @@ export const COMPONENTS = [
 
 // The installer itself: part of every release, but not one of the components
 // above, it installs them. Uploaded onto a new account by the bootstrapper,
-// and by an installer over itself before it updates Radjow. Its own sources:
+// and by an installer over itself before it updates gruitlog. Its own sources:
 //   bootstrap        a secret the bootstrapper sets (the handoff; the state key)
 //   release_version  the version of the release it comes from
 export const INSTALLER = {

@@ -141,10 +141,10 @@ test('addToIndex marks an urgent release, and only then', async () => {
 test('renderNotes: the hand-written notes above the source commits, or just the commits', () => {
   const components = { 'radjow-backend': { source: 'https://github.com/radjow-org/radjow-backend/tree/abc1234def', commit: 'abc1234def' } };
   const plain = renderNotes('0.1.9', components)
-  assert.match(plain, /^Radjow 0\.1\.9\n\nBuilt from:\n\n- \[radjow-backend\]\(https:\/\/github\.com\/radjow-org\/radjow-backend\/tree\/abc1234def\) `abc1234`\n/);
+  assert.match(plain, /^gruitlog 0\.1\.9\n\nBuilt from:\n\n- \[radjow-backend\]\(https:\/\/github\.com\/radjow-org\/radjow-backend\/tree\/abc1234def\) `abc1234`\n/);
   assert.equal(renderNotes('0.1.9', components, '  \n'), plain);
   const withNotes = renderNotes('0.1.10', components, '## New\n\n- Live sync\n');
-  assert.match(withNotes, /^Radjow 0\.1\.10\n\n## New\n\n- Live sync\n\n## Built from\n\n- \[radjow-backend\]/);
+  assert.match(withNotes, /^gruitlog 0\.1\.10\n\n## New\n\n- Live sync\n\n## Built from\n\n- \[radjow-backend\]/);
   assert.match(withNotes, /License: AGPL-3\.0-or-later/);
 });
 

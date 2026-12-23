@@ -2,7 +2,7 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/radjow-org/radjow-releases/badge)](https://scorecard.dev/viewer/?uri=github.com/radjow-org/radjow-releases)
 
-Built release bundles of [Radjow](https://github.com/radjow-org), for
+Built release bundles of [gruitlog](https://github.com/radjow-org), for
 self-hosted installations deployed by
 [radjow-installer](https://github.com/radjow-org/radjow-installer). No
 source code lives here — every release's `manifest.json` links the exact
@@ -18,7 +18,7 @@ No release has been made yet. The builder comes from
 |---|---|
 | `radjow-<worker>.json` (×3) | the Worker's bundled code (exactly what `wrangler deploy` uploads) + a descriptor: bindings by logical name, compatibility date, and its env contract |
 | `radjow-frontends-assets.json` + `-assets-NN.json` | the asset manifest (path → hash, size, content type, chunk; hashed with wrangler's own algorithm) and the contents in ~250 KB chunks — small enough for an installer on the Workers Free plan |
-| `radjow-installer.json` | the installer itself, same shape as a Worker file — **not** one of the three components (`manifest.components` doesn't list it): `manifest.installer` = `{ file, commit, sha256 }`. Its logo and fonts are `data` modules (base64). The bootstrapper (radjow.kaboutersoft.be) uploads it onto a new account; an installer uploads it over itself before updating Radjow to this release |
+| `radjow-installer.json` | the installer itself, same shape as a Worker file — **not** one of the three components (`manifest.components` doesn't list it): `manifest.installer` = `{ file, commit, sha256 }`. Its logo and fonts are `data` modules (base64). The bootstrapper (radjow.kaboutersoft.be) uploads it onto a new account; an installer uploads it over itself before updating gruitlog to this release |
 | `database.json` | `schema.sql` + migrations per D1 database |
 | `LICENSE`, `THIRD_PARTY_NOTICES.txt` | AGPL-3.0-or-later, and the licenses of bundled dependencies |
 | `manifest.json` | version, source commit per component (and of the installer), size + sha256 of every file |

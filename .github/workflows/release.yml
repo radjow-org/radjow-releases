@@ -1,4 +1,4 @@
-# Builds and publishes an Radjow release: bundles of the three Workers and
+# Builds and publishes a gruitlog release: bundles of the three Workers and
 # of the installer (listed apart, as manifest.installer), the frontend assets, database schemas + migrations, license and
 # third-party notices, and a manifest with checksums and the exact source
 # commit of every component. The installer deploys from these.
@@ -93,7 +93,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ inputs.version }}" dist/* \
-            --title "Radjow ${{ inputs.version }}" \
+            --title "gruitlog ${{ inputs.version }}" \
             --notes-file dist/NOTES.md \
             ${{ inputs.prerelease && '--prerelease' || '--latest' }}
 
