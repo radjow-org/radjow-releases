@@ -3,6 +3,15 @@
   "latest": null,
   "releases": [
     {
+      "version": "0.6.0",
+      "tag": "v0.6.0",
+      "prerelease": true,
+      "released_at": "2026-12-23T12:01:11.969Z",
+      "format_version": 1,
+      "manifest_url": "https://github.com/radjow-org/radjow-releases/releases/download/v0.6.0/manifest.json",
+      "notes_url": "https://github.com/radjow-org/radjow-releases/releases/tag/v0.6.0"
+    },
+    {
       "version": "0.5.0",
       "tag": "v0.5.0",
       "prerelease": true,
