@@ -24,13 +24,13 @@ const LOGIN = {
 // In deploy order: every Worker's service bindings point at Workers above it.
 export const COMPONENTS = [
   {
-    name: 'radjow-frontends',
+    name: 'gruitlog-frontends',
     build: ['npm', 'run', 'build'],
     env: {},
   },
   {
-    name: 'radjow-backend',
-    database: { name: 'radjow-backend', schema: 'schema.sql', migrations: 'migrations' },
+    name: 'gruitlog-backend',
+    database: { name: 'gruitlog-backend', schema: 'schema.sql', migrations: 'migrations' },
     env: {
       PUBLIC_BASE_URL: { kind: 'var', source: 'public_url' },
       // Only to tell a provider with restricted clients who may sign in; the bff signs people in.
@@ -49,7 +49,7 @@ export const COMPONENTS = [
     },
   },
   {
-    name: 'radjow-bff',
+    name: 'gruitlog-bff',
     // The one public Worker: the installation's address points here.
     publicEntry: true,
     env: {
@@ -77,7 +77,7 @@ export const COMPONENTS = [
 //   bootstrap        a secret the bootstrapper sets (the handoff; the state key)
 //   release_version  the version of the release it comes from
 export const INSTALLER = {
-  name: 'radjow-installer',
+  name: 'gruitlog-installer',
   env: {
     RELEASES_INDEX_URL: { kind: 'var', source: 'fixed' },
     INSTALLER_RELEASE: { kind: 'var', source: 'release_version' },

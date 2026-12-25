@@ -4,29 +4,29 @@ import blake3 from 'blake3-wasm';
 import { COMPONENTS, INSTALLER } from '../scripts/components.mjs';
 import { assertVersion, bundledModule, bundledPackages, checkEnvContract, chunkAssets, contentTypeFor, describeWorker, devVarsKeys, hashAsset, installerEntry, moduleType, readWranglerConfig, renderNotes, renderNotices, sha256 } from '../scripts/lib.mjs';
 
-const backend = COMPONENTS.find((c) => c.name === 'radjow-backend');
-const bff = COMPONENTS.find((c) => c.name === 'radjow-bff');
+const backend = COMPONENTS.find((c) => c.name === 'gruitlog-backend');
+const bff = COMPONENTS.find((c) => c.name === 'gruitlog-bff');
 
 const BACKEND_CONFIG = `{
   // comments are allowed
-  "name": "radjow-backend",
+  "name": "gruitlog-backend",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-20",
   "workers_dev": false,
   "vars": { "PUBLIC_BASE_URL": "https://radjow.radjowsoft.be", "ORG_CREATION": "admins" },
-  "d1_databases": [{ "binding": "DB", "database_name": "radjow-backend", "database_id": "684e3e7c", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "gruitlog-backend", "database_id": "684e3e7c", "migrations_dir": "migrations" }],
   "observability": { "enabled": true },
 }`;
 
 test('describeWorker keeps logical bindings and drops this installation\'s ids, hostnames and routes', () => {
   const d = describeWorker(backend, readWranglerConfig(BACKEND_CONFIG));
-  assert.deepEqual(d.bindings, [{ type: 'd1', name: 'DB', database: 'radjow-backend' }]);
+  assert.deepEqual(d.bindings, [{ type: 'd1', name: 'DB', database: 'gruitlog-backend' }]);
   const text = JSON.stringify(d);
   for (const leaked of ['684e3e7c', 'radjowsoft']) assert.ok(!text.includes(leaked), `leaked ${leaked}`);
   assert.equal(d.env.PUBLIC_BASE_URL.source, 'public_url');
   assert.deepEqual(d.env.ORG_CREATION, { kind: 'var', source: 'fixed', value: 'single' }, 'an own instance has one brewery, whatever wrangler.jsonc says');
-  const front = describeWorker(bff, { vars: { SESSION_TTL: 604800 }, services: [{ binding: 'BACKEND', service: 'radjow-backend' }] });
-  assert.deepEqual(front.bindings, [{ type: 'service', name: 'BACKEND', service: 'radjow-backend' }]);
+  const front = describeWorker(bff, { vars: { SESSION_TTL: 604800 }, services: [{ binding: 'BACKEND', service: 'gruitlog-backend' }] });
+  assert.deepEqual(front.bindings, [{ type: 'service', name: 'BACKEND', service: 'gruitlog-backend' }]);
   assert.equal(front.env.SESSION_TTL.value, 604800);
   assert.ok(!('BACKEND_LOCAL_URL' in front.env), 'dev-only settings are left out');
 });
@@ -44,8 +44,8 @@ test('checkEnvContract fails on an unclassified var or .dev.vars key', () => {
   assert.throws(() => checkEnvContract(bff, { vars: {} }, []), /SESSION_TTL is 'fixed'/);
 });
 
-test('the only public Worker is radjow-bff, and service bindings point at Workers deployed before them', () => {
-  assert.deepEqual(COMPONENTS.filter((c) => c.publicEntry).map((c) => c.name), ['radjow-bff']);
+test('the only public Worker is gruitlog-bff, and service bindings point at Workers deployed before them', () => {
+  assert.deepEqual(COMPONENTS.filter((c) => c.publicEntry).map((c) => c.name), ['gruitlog-bff']);
 });
 
 test('devVarsKeys reads KEY=value lines only', () => {
@@ -123,7 +123,7 @@ test('addToIndex keeps newest first, replaces a re-added version, and tracks lat
   index = addToIndex(index, m('0.3.0-beta.1', '09'), true);
   assert.deepEqual(index.releases.map((r) => r.version), ['0.3.0-beta.1', '0.2.0', '0.1.1']);
   assert.equal(index.latest, '0.2.0');
-  assert.equal(index.releases[1].manifest_url, 'https://github.com/gruitlog-org/radjow-releases/releases/download/v0.2.0/manifest.json');
+  assert.equal(index.releases[1].manifest_url, 'https://github.com/gruitlog-org/gruitlog-releases/releases/download/v0.2.0/manifest.json');
   index = addToIndex(index, m('0.2.0', '05'), false);
   assert.equal(index.releases.length, 3);
 });
@@ -139,39 +139,39 @@ test('addToIndex marks an urgent release, and only then', async () => {
 });
 
 test('renderNotes: the hand-written notes above the source commits, or just the commits', () => {
-  const components = { 'radjow-backend': { source: 'https://github.com/gruitlog-org/radjow-backend/tree/abc1234def', commit: 'abc1234def' } };
+  const components = { 'gruitlog-backend': { source: 'https://github.com/gruitlog-org/gruitlog-backend/tree/abc1234def', commit: 'abc1234def' } };
   const plain = renderNotes('0.1.9', components)
-  assert.match(plain, /^gruitlog 0\.1\.9\n\nBuilt from:\n\n- \[radjow-backend\]\(https:\/\/github\.com\/gruitlog-org\/radjow-backend\/tree\/abc1234def\) `abc1234`\n/);
+  assert.match(plain, /^gruitlog 0\.1\.9\n\nBuilt from:\n\n- \[gruitlog-backend\]\(https:\/\/github\.com\/gruitlog-org\/gruitlog-backend\/tree\/abc1234def\) `abc1234`\n/);
   assert.equal(renderNotes('0.1.9', components, '  \n'), plain);
   const withNotes = renderNotes('0.1.10', components, '## New\n\n- Live sync\n');
-  assert.match(withNotes, /^gruitlog 0\.1\.10\n\n## New\n\n- Live sync\n\n## Built from\n\n- \[radjow-backend\]/);
+  assert.match(withNotes, /^gruitlog 0\.1\.10\n\n## New\n\n- Live sync\n\n## Built from\n\n- \[gruitlog-backend\]/);
   assert.match(withNotes, /License: AGPL-3\.0-or-later/);
 });
 
-// The installer's wrangler.jsonc as it is (radjow-installer): a KV for its
+// The installer's wrangler.jsonc as it is (gruitlog-installer): a KV for its
 // state, one var, and its logo and fonts bundled as Data modules.
 const INSTALLER_CONFIG = `{
-  "name": "radjow-installer",
+  "name": "gruitlog-installer",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-11",
   "workers_dev": true,
   "kv_namespaces": [{ "binding": "INSTALLER_STATE" }],
-  "vars": { "RELEASES_INDEX_URL": "https://raw.githubusercontent.com/gruitlog-org/radjow-releases/main/releases.json" },
+  "vars": { "RELEASES_INDEX_URL": "https://raw.githubusercontent.com/gruitlog-org/gruitlog-releases/main/releases.json" },
   "rules": [{ "type": "Data", "globs": ["**/*.png", "**/*.woff2"], "fallthrough": true }],
   "observability": { "enabled": true }
 }`;
 
 test('the installer is a release artifact, not one of the components it installs', () => {
   assert.ok(!COMPONENTS.some((c) => c.name === INSTALLER.name));
-  assert.equal(INSTALLER.name, 'radjow-installer');
+  assert.equal(INSTALLER.name, 'gruitlog-installer');
 });
 
 test("describeWorker describes the installer: its KV, the index URL, and the secrets its uploaders handle — never the dev-only API base", () => {
   const config = readWranglerConfig(INSTALLER_CONFIG);
   assert.doesNotThrow(() => checkEnvContract(INSTALLER, config, ['INSTALLER_STATE_KEY', 'BOOTSTRAP_CONFIG']), 'the bootstrapper\'s secrets are classified');
   const d = describeWorker(INSTALLER, config);
-  assert.deepEqual(d.bindings, [{ type: 'kv_namespace', name: 'INSTALLER_STATE', namespace: 'radjow-installer:INSTALLER_STATE' }]);
-  assert.equal(d.env.RELEASES_INDEX_URL.value, 'https://raw.githubusercontent.com/gruitlog-org/radjow-releases/main/releases.json');
+  assert.deepEqual(d.bindings, [{ type: 'kv_namespace', name: 'INSTALLER_STATE', namespace: 'gruitlog-installer:INSTALLER_STATE' }]);
+  assert.equal(d.env.RELEASES_INDEX_URL.value, 'https://raw.githubusercontent.com/gruitlog-org/gruitlog-releases/main/releases.json');
   assert.equal(d.env.INSTALLER_RELEASE.source, 'release_version');
   assert.deepEqual(
     Object.entries(d.env).filter(([, s]) => s.kind === 'secret').map(([n, s]) => [n, s.source]),
@@ -205,7 +205,7 @@ test('bundledModule keeps binary modules byte-exact as base64 and text as UTF-8'
 });
 
 test('installerEntry: manifest.installer names the file, its source commit, and its sha256', () => {
-  const content = Buffer.from('{"name":"radjow-installer"}');
-  assert.deepEqual(installerEntry('radjow-installer.json', 'abc123', content), { file: 'radjow-installer.json', commit: 'abc123', sha256: sha256(content) });
+  const content = Buffer.from('{"name":"gruitlog-installer"}');
+  assert.deepEqual(installerEntry('gruitlog-installer.json', 'abc123', content), { file: 'gruitlog-installer.json', commit: 'abc123', sha256: sha256(content) });
   assert.match(installerEntry('f', 'c', content).sha256, /^[0-9a-f]{64}$/);
 });

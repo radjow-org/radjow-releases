@@ -161,7 +161,7 @@ export function renderNotes(version, components, notes = null) {
     .map(([name, c]) => `- [${name}](${c.source}) \`${c.commit.slice(0, 7)}\``)
     .join('\n');
   const body = notes && notes.trim() ? `${notes.trim()}\n\n## Built from\n\n` : 'Built from:\n\n';
-  return `gruitlog ${version}\n\n${body}${builtFrom}\n\nLicense: AGPL-3.0-or-later. Deploy with radjow-installer; see manifest.json for checksums.\n`;
+  return `gruitlog ${version}\n\n${body}${builtFrom}\n\nLicense: AGPL-3.0-or-later. Deploy with gruitlog-installer; see manifest.json for checksums.\n`;
 }
 
 export function sha256(buffer) {
@@ -205,11 +205,11 @@ export function contentTypeFor(path) {
   return CONTENT_TYPES[extname(path).substring(1).toLowerCase()] || 'application/octet-stream';
 }
 
-const REPO_URL = 'https://github.com/gruitlog-org/radjow-releases';
+const REPO_URL = 'https://github.com/gruitlog-org/gruitlog-releases';
 
 // releases.json: every published release, newest first; `latest` = newest non-pre-release.
 // urgent: a security fix - installations update at the next quiet night
-// instead of waiting the usual days after released_at (radjow-installer,
+// instead of waiting the usual days after released_at (gruitlog-installer,
 // automatic updates). Only written when set.
 export function addToIndex(index, manifest, prerelease, urgent = false) {
   const releases = (index?.releases || []).filter((r) => r.version !== manifest.version);

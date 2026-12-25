@@ -1,14 +1,14 @@
 // Builds a gruitlog release from checked-out component repos:
 //
-//   node scripts/build-release.mjs --version 0.1.0 --work <dir with the 3 repos + radjow-installer> --out dist
+//   node scripts/build-release.mjs --version 0.1.0 --work <dir with the 3 repos + gruitlog-installer> --out dist
 //
 // Output (one file per concern, all JSON except the texts, so the installer
 // Worker can read them without unpacking archives):
-//   radjow-<worker>.json          descriptor (bindings, DO migrations, env contract) + bundled modules
-//   radjow-installer.json         the installer itself, same shape (not one of the components;
+//   gruitlog-<worker>.json          descriptor (bindings, DO migrations, env contract) + bundled modules
+//   gruitlog-installer.json         the installer itself, same shape (not one of the components;
 //                                  listed as manifest.installer)
-//   radjow-frontends-assets.json  asset manifest (path → hash, size, content type, chunk), hashed like wrangler
-//   radjow-frontends-assets-NN.json  the asset contents (hash → base64), ~250 KB per chunk
+//   gruitlog-frontends-assets.json  asset manifest (path → hash, size, content type, chunk), hashed like wrangler
+//   gruitlog-frontends-assets-NN.json  the asset contents (hash → base64), ~250 KB per chunk
 //   database.json                  schema.sql + migrations per D1 database
 //   LICENSE, THIRD_PARTY_NOTICES.txt, NOTES.md
 //   manifest.json                  version, source commit per component, sha256 of every file
@@ -30,6 +30,7 @@ const run = (cmd, argv, cwd) => execFileSync(cmd, argv, { cwd, stdio: ['ignore',
 
 // format_version: the layout of a release (bumped when files change shape;
 // the installer refuses layouts it doesn't know). 1 = chunked assets.
+// (format keeps its first name: an installer from before 0.9.0 knows no other.)
 const manifest = { format: 'radjow-release', format_version: 1, version: args.version, released_at: new Date().toISOString(), license: 'AGPL-3.0-or-later', components: {}, files: {} };
 const notices = [];
 const databases = [];
@@ -126,7 +127,7 @@ manifest.installer = installerEntry(installer.file, installer.commit, readFileSy
 
 writeFileSync(join(out, 'database.json'), JSON.stringify({ databases }));
 writeFileSync(join(out, 'THIRD_PARTY_NOTICES.txt'), renderNotices(notices));
-writeFileSync(join(out, 'LICENSE'), readFileSync(join(work, 'radjow-backend', 'LICENSE')));
+writeFileSync(join(out, 'LICENSE'), readFileSync(join(work, 'gruitlog-backend', 'LICENSE')));
 // What's new, written by hand before the release (notes/<version>.md in this
 // repo); a release without one just lists its source commits.
 const notesFile = new URL(`../notes/${args.version}.md`, import.meta.url);
