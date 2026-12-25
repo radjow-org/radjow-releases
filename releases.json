@@ -3,6 +3,16 @@
   "latest": null,
   "releases": [
     {
+      "version": "0.9.2",
+      "tag": "v0.9.2",
+      "prerelease": true,
+      "released_at": "2026-12-25T16:37:50.915Z",
+      "format_version": 1,
+      "manifest_url": "https://github.com/gruitlog-org/gruitlog-releases/releases/download/v0.9.2/manifest.json",
+      "notes_url": "https://github.com/gruitlog-org/gruitlog-releases/releases/tag/v0.9.2",
+      "urgent": true
+    },
+    {
       "version": "0.9.1",
       "tag": "v0.9.1",
       "prerelease": true,
