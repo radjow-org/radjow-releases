@@ -30,8 +30,7 @@ const run = (cmd, argv, cwd) => execFileSync(cmd, argv, { cwd, stdio: ['ignore',
 
 // format_version: the layout of a release (bumped when files change shape;
 // the installer refuses layouts it doesn't know). 1 = chunked assets.
-// (format keeps its first name: an installer from before 0.9.0 knows no other.)
-const manifest = { format: 'radjow-release', format_version: 1, version: args.version, released_at: new Date().toISOString(), license: 'AGPL-3.0-or-later', components: {}, files: {} };
+const manifest = { format: 'gruitlog-release', format_version: 1, version: args.version, released_at: new Date().toISOString(), license: 'AGPL-3.0-or-later', components: {}, files: {} };
 const notices = [];
 const databases = [];
 

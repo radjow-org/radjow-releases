@@ -13,7 +13,7 @@ const BACKEND_CONFIG = `{
   "main": "src/index.ts",
   "compatibility_date": "2026-08-20",
   "workers_dev": false,
-  "vars": { "PUBLIC_BASE_URL": "https://radjow.radjowsoft.be", "ORG_CREATION": "admins" },
+  "vars": { "PUBLIC_BASE_URL": "https://gruitlog.gruitlogsoft.be", "ORG_CREATION": "admins" },
   "d1_databases": [{ "binding": "DB", "database_name": "gruitlog-backend", "database_id": "684e3e7c", "migrations_dir": "migrations" }],
   "observability": { "enabled": true },
 }`;
@@ -22,7 +22,7 @@ test('describeWorker keeps logical bindings and drops this installation\'s ids, 
   const d = describeWorker(backend, readWranglerConfig(BACKEND_CONFIG));
   assert.deepEqual(d.bindings, [{ type: 'd1', name: 'DB', database: 'gruitlog-backend' }]);
   const text = JSON.stringify(d);
-  for (const leaked of ['684e3e7c', 'radjowsoft']) assert.ok(!text.includes(leaked), `leaked ${leaked}`);
+  for (const leaked of ['684e3e7c', 'gruitlogsoft']) assert.ok(!text.includes(leaked), `leaked ${leaked}`);
   assert.equal(d.env.PUBLIC_BASE_URL.source, 'public_url');
   assert.deepEqual(d.env.ORG_CREATION, { kind: 'var', source: 'fixed', value: 'single' }, 'an own instance has one brewery, whatever wrangler.jsonc says');
   const front = describeWorker(bff, { vars: { SESSION_TTL: 604800 }, services: [{ binding: 'BACKEND', service: 'gruitlog-backend' }] });
@@ -187,18 +187,18 @@ test('moduleType: js is esm, wasm compiled, a "Data" rule\'s files data, anythin
   assert.equal(moduleType('index.js', rules), 'esm');
   assert.equal(moduleType('chunk.mjs'), 'esm');
   assert.equal(moduleType('yoga.wasm'), 'compiled_wasm');
-  assert.equal(moduleType('893a103e-radjow.png', rules), 'data');
+  assert.equal(moduleType('893a103e-gruitlog.png', rules), 'data');
   assert.equal(moduleType('fonts/f49f83ef-geist-latin-wght.woff2', rules), 'data');
-  assert.equal(moduleType('radjow.png'), 'text', 'no rule, no data');
+  assert.equal(moduleType('gruitlog.png'), 'text', 'no rule, no data');
   assert.equal(moduleType('notes.txt', rules), 'text');
-  assert.equal(moduleType('radjow.png.txt', rules), 'text', 'the whole name must match');
+  assert.equal(moduleType('gruitlog.png.txt', rules), 'text', 'the whole name must match');
 });
 
 test('bundledModule keeps binary modules byte-exact as base64 and text as UTF-8', () => {
   const rules = [{ type: 'Data', globs: ['**/*.png'] }];
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0x00]);
-  const m = bundledModule('abc-radjow.png', png, rules);
-  assert.deepEqual(m, { name: 'abc-radjow.png', type: 'data', base64: png.toString('base64') });
+  const m = bundledModule('abc-gruitlog.png', png, rules);
+  assert.deepEqual(m, { name: 'abc-gruitlog.png', type: 'data', base64: png.toString('base64') });
   assert.deepEqual(Buffer.from(m.base64, 'base64'), png);
   assert.deepEqual(bundledModule('index.js', Buffer.from('export default {};'), rules), { name: 'index.js', type: 'esm', content: 'export default {};' });
   assert.equal(bundledModule('x.wasm', Buffer.from([0, 97, 115, 109])).base64, 'AGFzbQ==');

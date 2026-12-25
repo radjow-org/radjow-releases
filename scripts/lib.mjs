@@ -224,5 +224,5 @@ export function addToIndex(index, manifest, prerelease, urgent = false) {
     ...(urgent ? { urgent: true } : {}),
   });
   releases.sort((a, b) => (a.released_at < b.released_at ? 1 : -1));
-  return { format: 'radjow-releases-index', latest: releases.find((r) => !r.prerelease)?.version ?? null, releases };
+  return { format: 'gruitlog-releases-index', latest: releases.find((r) => !r.prerelease)?.version ?? null, releases };
 }

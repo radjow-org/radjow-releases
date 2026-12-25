@@ -61,7 +61,6 @@ export const COMPONENTS = [
       DEFAULT_IDP_SCOPES: { kind: 'secret', source: 'optional', note: 'e.g. "openid profile email" for Google' },
       SOURCE_URL: { kind: 'var', source: 'optional', note: 'the AGPL "Broncode" link; unset = the upstream repos' },
       GRUITLOG_VERSION: { kind: 'var', source: 'optional', note: 'the installed release, shown in the footer; set by the installer' },
-      RADJOW_VERSION: { kind: 'var', source: 'optional', note: 'the installed release, the name of GRUITLOG_VERSION for an installer before 0.9.0' },
       GIT_COMMIT_SHA: { kind: 'var', source: 'optional', note: 'set by the installer, from the manifest' },
       // Set by the installer, with an INSTALLER binding, when it moves behind gruitlog.
       INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer behind /installer' },
