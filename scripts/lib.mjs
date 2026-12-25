@@ -205,7 +205,7 @@ export function contentTypeFor(path) {
   return CONTENT_TYPES[extname(path).substring(1).toLowerCase()] || 'application/octet-stream';
 }
 
-const REPO_URL = 'https://github.com/radjow-org/radjow-releases';
+const REPO_URL = 'https://github.com/gruitlog-org/radjow-releases';
 
 // releases.json: every published release, newest first; `latest` = newest non-pre-release.
 // urgent: a security fix - installations update at the next quiet night

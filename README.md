@@ -1,10 +1,10 @@
 # radjow-releases
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/radjow-org/radjow-releases/badge)](https://scorecard.dev/viewer/?uri=github.com/radjow-org/radjow-releases)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gruitlog-org/radjow-releases/badge)](https://scorecard.dev/viewer/?uri=github.com/gruitlog-org/radjow-releases)
 
-Built release bundles of [gruitlog](https://github.com/radjow-org), for
+Built release bundles of [gruitlog](https://github.com/gruitlog-org), for
 self-hosted installations deployed by
-[radjow-installer](https://github.com/radjow-org/radjow-installer). No
+[radjow-installer](https://github.com/gruitlog-org/radjow-installer). No
 source code lives here — every release's `manifest.json` links the exact
 commit of each component repo it was built from.
 
@@ -44,7 +44,7 @@ updating. The build puts it on the release page above the source commits
 (a release without one only lists the commits).
 
 Then Actions → **Release** → Run workflow (version, component ref, pre-release),
-or `gh workflow run release.yml -R radjow-org/radjow-releases -f version=0.1.0`.
+or `gh workflow run release.yml -R gruitlog-org/radjow-releases -f version=0.1.0`.
 It runs the component and installer test suites first — a failing test means no release.
 
 Locally: clone the three repos and radjow-installer side by side, then

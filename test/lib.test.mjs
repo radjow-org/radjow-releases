@@ -123,7 +123,7 @@ test('addToIndex keeps newest first, replaces a re-added version, and tracks lat
   index = addToIndex(index, m('0.3.0-beta.1', '09'), true);
   assert.deepEqual(index.releases.map((r) => r.version), ['0.3.0-beta.1', '0.2.0', '0.1.1']);
   assert.equal(index.latest, '0.2.0');
-  assert.equal(index.releases[1].manifest_url, 'https://github.com/radjow-org/radjow-releases/releases/download/v0.2.0/manifest.json');
+  assert.equal(index.releases[1].manifest_url, 'https://github.com/gruitlog-org/radjow-releases/releases/download/v0.2.0/manifest.json');
   index = addToIndex(index, m('0.2.0', '05'), false);
   assert.equal(index.releases.length, 3);
 });
@@ -139,9 +139,9 @@ test('addToIndex marks an urgent release, and only then', async () => {
 });
 
 test('renderNotes: the hand-written notes above the source commits, or just the commits', () => {
-  const components = { 'radjow-backend': { source: 'https://github.com/radjow-org/radjow-backend/tree/abc1234def', commit: 'abc1234def' } };
+  const components = { 'radjow-backend': { source: 'https://github.com/gruitlog-org/radjow-backend/tree/abc1234def', commit: 'abc1234def' } };
   const plain = renderNotes('0.1.9', components)
-  assert.match(plain, /^gruitlog 0\.1\.9\n\nBuilt from:\n\n- \[radjow-backend\]\(https:\/\/github\.com\/radjow-org\/radjow-backend\/tree\/abc1234def\) `abc1234`\n/);
+  assert.match(plain, /^gruitlog 0\.1\.9\n\nBuilt from:\n\n- \[radjow-backend\]\(https:\/\/github\.com\/gruitlog-org\/radjow-backend\/tree\/abc1234def\) `abc1234`\n/);
   assert.equal(renderNotes('0.1.9', components, '  \n'), plain);
   const withNotes = renderNotes('0.1.10', components, '## New\n\n- Live sync\n');
   assert.match(withNotes, /^gruitlog 0\.1\.10\n\n## New\n\n- Live sync\n\n## Built from\n\n- \[radjow-backend\]/);
@@ -156,7 +156,7 @@ const INSTALLER_CONFIG = `{
   "compatibility_date": "2026-09-11",
   "workers_dev": true,
   "kv_namespaces": [{ "binding": "INSTALLER_STATE" }],
-  "vars": { "RELEASES_INDEX_URL": "https://raw.githubusercontent.com/radjow-org/radjow-releases/main/releases.json" },
+  "vars": { "RELEASES_INDEX_URL": "https://raw.githubusercontent.com/gruitlog-org/radjow-releases/main/releases.json" },
   "rules": [{ "type": "Data", "globs": ["**/*.png", "**/*.woff2"], "fallthrough": true }],
   "observability": { "enabled": true }
 }`;
@@ -171,7 +171,7 @@ test("describeWorker describes the installer: its KV, the index URL, and the sec
   assert.doesNotThrow(() => checkEnvContract(INSTALLER, config, ['INSTALLER_STATE_KEY', 'BOOTSTRAP_CONFIG']), 'the bootstrapper\'s secrets are classified');
   const d = describeWorker(INSTALLER, config);
   assert.deepEqual(d.bindings, [{ type: 'kv_namespace', name: 'INSTALLER_STATE', namespace: 'radjow-installer:INSTALLER_STATE' }]);
-  assert.equal(d.env.RELEASES_INDEX_URL.value, 'https://raw.githubusercontent.com/radjow-org/radjow-releases/main/releases.json');
+  assert.equal(d.env.RELEASES_INDEX_URL.value, 'https://raw.githubusercontent.com/gruitlog-org/radjow-releases/main/releases.json');
   assert.equal(d.env.INSTALLER_RELEASE.source, 'release_version');
   assert.deepEqual(
     Object.entries(d.env).filter(([, s]) => s.kind === 'secret').map(([n, s]) => [n, s.source]),

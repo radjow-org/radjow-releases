@@ -13,7 +13,7 @@
 //   optional         feature-specific, may stay unset
 //   dev              local development only, never set by the installer
 
-export const GITHUB_ORG = 'radjow-org';
+export const GITHUB_ORG = 'gruitlog-org';
 
 const LOGIN = {
   DEFAULT_IDP_ISSUER_URL: { kind: 'secret', source: 'install', question: 'login.issuer' },
@@ -60,7 +60,8 @@ export const COMPONENTS = [
       ...LOGIN,
       DEFAULT_IDP_SCOPES: { kind: 'secret', source: 'optional', note: 'e.g. "openid profile email" for Google' },
       SOURCE_URL: { kind: 'var', source: 'optional', note: 'the AGPL "Broncode" link; unset = the upstream repos' },
-      RADJOW_VERSION: { kind: 'var', source: 'optional', note: 'the installed release, shown in the footer; set by the installer' },
+      GRUITLOG_VERSION: { kind: 'var', source: 'optional', note: 'the installed release, shown in the footer; set by the installer' },
+      RADJOW_VERSION: { kind: 'var', source: 'optional', note: 'the installed release, the name of GRUITLOG_VERSION for an installer before 0.9.0' },
       GIT_COMMIT_SHA: { kind: 'var', source: 'optional', note: 'set by the installer, from the manifest' },
       // Set by the installer, with an INSTALLER binding, when it moves behind gruitlog.
       INSTALLER_INTERNAL_KEY: { kind: 'secret', source: 'optional', note: 'the installer behind /installer' },
